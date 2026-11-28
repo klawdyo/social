@@ -1,22 +1,29 @@
-import { Social } from "./social";
+import { hasValidDots, hostsOf } from './lib/rules';
+import { SocialAccount } from './lib/social-account';
 
 /**
- * 
  * Regras:
- * - entre 1 e 30 caracteres
- * - aceita letras, números, sublinhado e pontos
- * - não pode começar ou terminar com pontos
- * - não pode ter 2 pontos seguidos
- * 
+ * - 1 a 30 caracteres: letras, números, sublinhado e ponto
+ * - Ponto não pode abrir, fechar nem se repetir em sequência
  */
-export class Instagram extends Social {
-  protected _usernameRegex: RegExp = /^(?!.*\.\.)(?!.*\.$)[^\W][\w.]{0,29}$/;
-  protected _urlRegex: RegExp = /^https:\/\/(www\.)?instagram\.com\/([^/]+)$/;
-  protected _urlBase: string = 'https://instagram.com/';
+export class Instagram extends SocialAccount {
+  static readonly slug = 'instagram' as const;
+  static readonly displayName = 'Instagram';
+  static readonly description = 'Perfil do Instagram';
+  static readonly prefix = 'https://instagram.com/';
+  static readonly maxLength = 30;
+  static readonly placeholder = 'seu.usuario';
+  static readonly allowedHosts = Object.freeze([
+    ...hostsOf(['instagram.com'], ['m']),
+    ...hostsOf(['instagram.com.br', 'instagr.am']),
+  ]);
+  static readonly urlPath = '/';
+  /** `ig.me` só leva a um usuário no formato `ig.me/m/usuario` (mensagem direta). */
+  static readonly shortLinks = Object.freeze({ 'ig.me': '/m/' });
 
-  constructor(input: string) {
-    super(input)
-    this.parseUsername()
+  static isUsername(username: string): boolean {
+    return hasValidDots(username) && /^[\w.]+$/.test(username);
   }
 }
 
+Object.freeze(Instagram);
