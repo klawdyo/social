@@ -1,6 +1,6 @@
 {
   "name": "@klawdyo/social",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Validação e normalização segura de usernames e URLs de redes sociais, sem dependências de produção",
   "type": "commonjs",
   "keywords": [
