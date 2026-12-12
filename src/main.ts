@@ -1,14 +1,13 @@
 export { Facebook } from './facebook';
 export { Instagram } from './instagram';
-export { MAX_INPUT_LENGTH } from './lib/input';
-export { SocialAccount } from './lib/social-account';
-export { SocialError } from './lib/social-error';
-export type { SocialNetworkDefinition, SocialSlug } from './lib/types';
 export { LinkedIn, LinkedIn as Linkedin } from './linkedin';
 export { Social } from './social';
+export { SocialError } from './social-error';
 export { Telegram } from './telegram';
 export { Threads } from './threads';
 export { TikTok, TikTok as Tiktok } from './tiktok';
+export { Twitch } from './twitch';
 export { WhatsAppUsername } from './whatsapp-username';
 export { X } from './x';
 export { YoutubeChannel } from './youtube-channel';
+export { YoutubeVideo } from './youtube-video';

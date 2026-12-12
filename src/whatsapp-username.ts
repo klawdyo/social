@@ -1,30 +1,23 @@
-import { hasValidDots, hostsOf } from './lib/rules';
-import { SocialAccount } from './lib/social-account';
+import { Social } from './social';
 
 /**
  * Username do WhatsApp (não é o número de telefone).
  *
- * Regra provisória e conservadora: a Meta ainda não fechou a especificação.
- * Ela fica isolada neste arquivo.
- *
- * - 3 a 30 caracteres: letras minúsculas, números, ponto e sublinhado
- * - Pelo menos uma letra
- * - Ponto não pode abrir, fechar nem se repetir em sequência
+ * Regra provisória e conservadora:
+ * - entre 3 e 30 caracteres: letras minúsculas, números, ponto e sublinhado
+ * - pelo menos uma letra
+ * - ponto não pode abrir, fechar nem se repetir em sequência
  */
-export class WhatsAppUsername extends SocialAccount {
-  static readonly slug = 'whatsapp-username' as const;
-  static readonly displayName = 'WhatsApp (usuário)';
-  static readonly description = 'Nome de usuário do WhatsApp, sem número de telefone';
-  /** Formato de link do WhatsApp para usernames. */
-  static readonly prefix = 'https://wa.me/@';
-  static readonly maxLength = 30;
+export class WhatsAppUsername extends Social {
   static readonly placeholder = 'seu.usuario';
-  static readonly allowedHosts = hostsOf(['wa.me']);
-  static readonly urlPath = '/@';
+  static readonly description = 'Nome de usuário do WhatsApp, sem número de telefone';
 
-  static isUsername(username: string): boolean {
-    return hasValidDots(username) && /^[a-z0-9._]{3,30}$/.test(username) && /[a-z]/.test(username);
+  protected _usernameRegex: RegExp = /^(?=.*[a-z])(?!.*\.\.)(?!.*\.$)[a-z0-9_][a-z0-9._]{2,29}$/;
+  protected _urlRegex: RegExp = /^https:\/\/(www\.)?wa\.me\/@(.*)\/?$/;
+  protected _urlBase: string = 'https://wa.me/@';
+
+  constructor(input: string) {
+    super(input);
+    this.parseUsername();
   }
 }
-
-Object.freeze(WhatsAppUsername);

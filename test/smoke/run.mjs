@@ -42,29 +42,35 @@ try {
   assert.deepEqual(esm.result, cjs.result, 'CommonJS e ES Modules se comportam de forma diferente');
 
   // Igualdade entre os dois não basta: o resultado também precisa estar certo.
-  const { exports, catalog, normalized, errors, failClosed } = cjs.result;
-  assert.ok(exports.includes('Social') && exports.includes('SocialError'));
-  assert.equal(catalog.length, 9);
-  for (const network of catalog) {
-    assert.ok(network.isVO && network.frozen && network.equalsRoundTrip && network.rejectsSpoof, network.slug);
-  }
-  assert.deepEqual(normalized.map((item) => item.ok), [
-    'https://x.com/klawdyo',
-    'https://facebook.com/klawdyo',
+  const { exports, account, video, normalized, errors } = cjs.result;
+  assert.ok(exports.includes('Social') && exports.includes('SocialError') && exports.includes('YoutubeVideo'));
+  assert.deepEqual(account, {
+    id: 'klawdyo',
+    value: 'klawdyo',
+    url: 'https://facebook.com/klawdyo',
+    toString: 'klawdyo',
+    isVO: true,
+    frozen: true,
+  });
+  assert.deepEqual(video, {
+    id: 'abcde-12345',
+    url: 'https://www.youtube.com/watch?v=abcde-12345',
+    thumb: 'https://i.ytimg.com/vi/abcde-12345/mqdefault.jpg',
+    image: 'https://i.ytimg.com/vi/abcde-12345/maxresdefault.jpg',
+  });
+  assert.deepEqual(normalized, [
+    'https://instagram.com/klawdyo',
     'https://linkedin.com/in/klawdyo',
-    'https://youtube.com/@klawdyo',
-    'https://wa.me/@klawdyo',
-    'https://t.me/valid_user',
+    'https://www.youtube.com/watch?v=abcde-12345',
   ]);
   assert.ok(errors.every((item) => item.error === 'SocialError' && item.isSocialError));
-  assert.deepEqual(failClosed, [false, false, false]);
 
   const manifest = JSON.parse(readFileSync(join(consumer, 'node_modules', '@klawdyo', 'social', 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [], 'o pacote tem dependências de produção');
   const packages = readdirSync(join(consumer, 'node_modules')).filter((name) => !name.startsWith('.'));
   assert.deepEqual(packages, ['@klawdyo'], 'a instalação trouxe outros pacotes');
 
-  console.log(`Smoke test OK em Node ${process.version}: CommonJS e ES Modules idênticos (${catalog.length} redes).`);
+  console.log(`Smoke test OK em Node ${process.version}: CommonJS e ES Modules idênticos.`);
 } finally {
   rmSync(workdir, { recursive: true, force: true });
 }

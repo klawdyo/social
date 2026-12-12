@@ -2,10 +2,10 @@ import { fileURLToPath } from 'node:url';
 
 import * as lib from '@klawdyo/social';
 // Import nomeado, como um consumidor escreveria: falha se o export não existir.
-import { Instagram, Social, SocialAccount, SocialError } from '@klawdyo/social';
+import { Facebook, Social, SocialError, YoutubeVideo } from '@klawdyo/social';
 import scenario from './scenario.cjs';
 
-if (![Instagram, Social, SocialAccount, SocialError].every((value) => typeof value === 'function')) {
+if (![Facebook, Social, SocialError, YoutubeVideo].every((value) => typeof value === 'function')) {
   throw new Error('Exports nomeados ausentes no ESM');
 }
 

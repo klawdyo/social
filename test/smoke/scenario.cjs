@@ -1,50 +1,45 @@
 // Mesmo roteiro executado pelo consumidor CommonJS e pelo consumidor ES Modules.
 // Devolve apenas dados simples, para que os dois resultados possam ser comparados.
 module.exports = function scenario(lib) {
-  const { Social, SocialAccount, SocialError } = lib;
+  const { Facebook, Instagram, LinkedIn, Social, SocialError, YoutubeVideo } = lib;
 
   const capture = (run) => {
     try {
       return { ok: run() };
     } catch (error) {
-      return { error: error.name, slug: error.slug, isSocialError: error instanceof SocialError };
+      return { error: error.name, isSocialError: error instanceof SocialError };
     }
   };
+
+  const account = new Facebook('https://facebook.com/klawdyo');
+  const video = new YoutubeVideo('https://youtu.be/abcde-12345?t=120');
 
   return {
     exports: Object.keys(lib)
       .filter((name) => !['default', 'module.exports', '__esModule'].includes(name))
       .sort(),
-    catalog: Social.all().map((network) => {
-      const account = Social.create('@klawdyo', network);
-      const again = new network.vo(account.url);
-      return {
-        slug: network.slug,
-        url: account.url,
-        isVO: account instanceof network.vo && account instanceof SocialAccount,
-        frozen: Object.isFrozen(account) && Object.isFrozen(network) && Object.isFrozen(network.vo),
-        equalsRoundTrip: account.equals(again),
-        json: JSON.stringify(account),
-        rejectsSpoof: !network.validate(account.url.replace('.com/', '.com.evil.com/').replace('/t.me/', '/t.me.evil.com/').replace('wa.me/', 'wa.me.evil.com/').replace('.net/', '.net.evil.com/')),
-      };
-    }),
+    account: {
+      id: account.id,
+      value: account.value,
+      url: account.url,
+      toString: account.toString(),
+      isVO: account instanceof Facebook && account instanceof Social,
+      frozen: Object.isFrozen(account),
+    },
+    video: {
+      id: video.id,
+      url: video.url,
+      thumb: video.thumb,
+      image: video.image,
+    },
     normalized: [
-      ['https://www.twitter.com/klawdyo?s=20', 'x'],
-      ['fb.me/klawdyo', 'facebook'],
-      ['br.linkedin.com/in/klawdyo/', 'linkedin'],
-      ['youtu.be/@klawdyo', 'youtube-channel'],
-      ['wa.me/@klawdyo', 'whatsapp-username'],
-      ['valid_user.t.me', 'telegram'],
-    ].map(([value, slug]) => capture(() => Social.create(value, slug).url)),
-    errors: [
-      capture(() => new lib.Instagram('a b')),
-      capture(() => Social.create(null, 'instagram')),
-      capture(() => Social.create('klawdyo', 'desconhecida')),
+      new Instagram('https://instagram.com/klawdyo').url,
+      new LinkedIn('https://linkedin.com/in/klawdyo').url,
+      new YoutubeVideo('https://www.youtube.com/watch?v=abcde-12345').url,
     ],
-    failClosed: [
-      Social.validate('klawdyo', 'desconhecida'),
-      Social.validate(123, 'instagram'),
-      Social.validate('a'.repeat(100000), 'instagram'),
+    errors: [
+      capture(() => new Facebook('a b')),
+      capture(() => new YoutubeVideo('https://vimeo.com/123')),
     ],
   };
 };

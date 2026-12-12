@@ -1,23 +1,20 @@
-import { hostsOf } from './lib/rules';
-import { SocialAccount } from './lib/social-account';
+import { Social } from './social';
 
 /**
  * Regras:
- * - 1 a 15 caracteres: letras, números e sublinhado
+ * - entre 1 e 15 caracteres
+ * - somente letras, números e sublinhado
  */
-export class X extends SocialAccount {
-  static readonly slug = 'x' as const;
-  static readonly displayName = 'X';
-  static readonly description = 'Perfil do X (antigo Twitter)';
-  static readonly prefix = 'https://x.com/';
-  static readonly maxLength = 15;
+export class X extends Social {
   static readonly placeholder = 'seu_usuario';
-  static readonly allowedHosts = hostsOf(['x.com', 'twitter.com'], ['m', 'mobile']);
-  static readonly urlPath = '/';
+  static readonly description = 'Perfil do X (antigo Twitter)';
 
-  static isUsername(username: string): boolean {
-    return /^[a-zA-Z0-9_]{1,15}$/.test(username);
+  protected _usernameRegex: RegExp = /^[a-zA-Z0-9_]{1,15}$/;
+  protected _urlRegex: RegExp = /^https:\/\/(www\.)?x\.com\/([a-zA-Z0-9_]{1,15})\/?$/;
+  protected _urlBase: string = 'https://x.com/';
+
+  constructor(input: string) {
+    super(input);
+    this.parseUsername();
   }
 }
-
-Object.freeze(X);

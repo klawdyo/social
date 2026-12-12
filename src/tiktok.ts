@@ -1,23 +1,20 @@
-import { hostsOf } from './lib/rules';
-import { SocialAccount } from './lib/social-account';
+import { Social } from './social';
 
 /**
  * Regras:
- * - 2 a 24 caracteres: letras, números, ponto e sublinhado
+ * - entre 2 e 24 caracteres
+ * - somente letras, números, ponto e sublinhado
  */
-export class TikTok extends SocialAccount {
-  static readonly slug = 'tiktok' as const;
-  static readonly displayName = 'TikTok';
-  static readonly description = 'Perfil do TikTok';
-  static readonly prefix = 'https://tiktok.com/@';
-  static readonly maxLength = 24;
+export class TikTok extends Social {
   static readonly placeholder = 'seu.usuario';
-  static readonly allowedHosts = hostsOf(['tiktok.com'], ['m']);
-  static readonly urlPath = '/@';
+  static readonly description = 'Perfil do TikTok';
 
-  static isUsername(username: string): boolean {
-    return /^[a-zA-Z0-9._]{2,24}$/.test(username);
+  protected _usernameRegex: RegExp = /^[a-zA-Z0-9._]{2,24}$/;
+  protected _urlRegex: RegExp = /^https:\/\/(www\.)?tiktok\.com\/@([a-zA-Z0-9._]{2,24})\/?$/;
+  protected _urlBase: string = 'https://tiktok.com/@';
+
+  constructor(input: string) {
+    super(input);
+    this.parseUsername();
   }
 }
-
-Object.freeze(TikTok);

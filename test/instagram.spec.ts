@@ -1,4 +1,4 @@
-import {Instagram} from '../src/instagram'
+import { Instagram } from '../src/instagram';
 
 describe('Instagram Class', () => {
     test.each([
@@ -9,35 +9,25 @@ describe('Instagram Class', () => {
         '90validusername',
         'validusername88',
     ])('Usuário %s deve ser válido', (username) => {
-        const insta = new Instagram(username);
-        expect(insta.toString()).toBe(username);
-        expect(insta.getUrl()).toBe(`https://instagram.com/${username}`);
+        const instagram = new Instagram(username);
+        expect(instagram.id).toBe(username);
+        expect(instagram.value).toBe(username);
+        expect(instagram.toString()).toBe(username);
+        expect(instagram.url).toBe(`https://instagram.com/${username}`);
     });
 
     test('Deve aceitar URL válida', () => {
-        const insta = new Instagram('https://instagram.com/valid.username');
-        expect(insta.toString()).toBe('valid.username');
-        expect(insta.getUrl()).toBe('https://instagram.com/valid.username');
+        const instagram = new Instagram('https://instagram.com/valid.username');
+        expect(instagram.id).toBe('valid.username');
+        expect(instagram.url).toBe('https://instagram.com/valid.username');
     });
 
-    test('Deve lançar erro para username muito curto', () => {
-        expect(() => new Instagram('')).toThrow();
-    });
-
-    test('Deve lançar erro para username muito longo', () => {
-        expect(() => new Instagram('a'.repeat(31))).toThrow();
-    });
-
-    test.each([
-        'inva-lid',
-        'inva..lid',
-        'invalid-',
-        '-invalid',
-        'invalid.',
-        '.invalid',
-    ])('Deve lançar erro para usuário inválido %s', (url) => {
-        expect(() => new Instagram(url)).toThrow();
-    });
+    test.each(['inva-lid', 'inva..lid', 'invalid-', '-invalid', 'invalid.', '.invalid'])(
+        'Deve lançar erro para usuário inválido %s',
+        (username) => {
+            expect(() => new Instagram(username)).toThrow();
+        },
+    );
 
     test.each([
         'https://instagram.com/inva-lid',
@@ -50,12 +40,10 @@ describe('Instagram Class', () => {
         expect(() => new Instagram(url)).toThrow();
     });
 
-    test('Deve lançar erro para valores nulos ou indefinidos', () => {
+    test('Deve lançar erro para valores nulos, indefinidos, vazios ou longos', () => {
         expect(() => new Instagram(null as any)).toThrow();
         expect(() => new Instagram(undefined as any)).toThrow();
-    });
-
-    test('Deve lançar erro para string vazia', () => {
         expect(() => new Instagram('')).toThrow();
+        expect(() => new Instagram('a'.repeat(31))).toThrow();
     });
 });

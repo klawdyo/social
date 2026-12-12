@@ -1,23 +1,20 @@
-import { hostsOf } from './lib/rules';
-import { SocialAccount } from './lib/social-account';
+import { Social } from './social';
 
 /**
  * Regras:
- * - 1 a 30 caracteres: letras, números, ponto e sublinhado
+ * - entre 1 e 30 caracteres
+ * - somente letras, números, ponto e sublinhado
  */
-export class Threads extends SocialAccount {
-  static readonly slug = 'threads' as const;
-  static readonly displayName = 'Threads';
-  static readonly description = 'Perfil do Threads';
-  static readonly prefix = 'https://threads.net/@';
-  static readonly maxLength = 30;
+export class Threads extends Social {
   static readonly placeholder = 'seu.usuario';
-  static readonly allowedHosts = hostsOf(['threads.net', 'threads.com']);
-  static readonly urlPath = '/@';
+  static readonly description = 'Perfil do Threads';
 
-  static isUsername(username: string): boolean {
-    return /^[a-zA-Z0-9._]{1,30}$/.test(username);
+  protected _usernameRegex: RegExp = /^[a-zA-Z0-9._]{1,30}$/;
+  protected _urlRegex: RegExp = /^https:\/\/(www\.)?threads\.net\/@([a-zA-Z0-9._]{1,30})\/?$/;
+  protected _urlBase: string = 'https://threads.net/@';
+
+  constructor(input: string) {
+    super(input);
+    this.parseUsername();
   }
 }
-
-Object.freeze(Threads);

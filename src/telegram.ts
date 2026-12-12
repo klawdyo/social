@@ -1,36 +1,20 @@
-import { hostsOf } from './lib/rules';
-import { SocialAccount } from './lib/social-account';
-
-/**
- * Subdomínios de `t.me` que são funções do Telegram.
- * Fonte: https://core.telegram.org/api/links
- */
-const RESERVED_SUBDOMAINS: readonly string[] = Object.freeze(
-  (
-    'addemoji addlist addstickers addstyle addtheme auction auth boost call confirmphone contact ' +
-    'giftcode invoice joinchat login m nft proxy setlanguage share socks web www a k z'
-  ).split(' '),
-);
+import { Social } from './social';
 
 /**
  * Regras:
- * - 5 a 32 caracteres: letras, números e sublinhado
- * - Aceita também o formato `usuario.t.me`
+ * - entre 5 e 32 caracteres
+ * - somente letras, números e sublinhado
  */
-export class Telegram extends SocialAccount {
-  static readonly slug = 'telegram' as const;
-  static readonly displayName = 'Telegram';
-  static readonly description = 'Usuário, grupo ou canal público do Telegram';
-  static readonly prefix = 'https://t.me/';
-  static readonly maxLength = 32;
+export class Telegram extends Social {
   static readonly placeholder = 'seu_usuario';
-  static readonly allowedHosts = Object.freeze([...hostsOf(['t.me', 'telegram.me']), 'telegram.dog']);
-  static readonly urlPath = '/';
-  static readonly usernameSubdomain = Object.freeze({ domain: 't.me', reserved: RESERVED_SUBDOMAINS });
+  static readonly description = 'Usuário, grupo ou canal público do Telegram';
 
-  static isUsername(username: string): boolean {
-    return /^[a-zA-Z0-9_]{5,32}$/.test(username);
+  protected _usernameRegex: RegExp = /^[a-zA-Z0-9_]{5,32}$/;
+  protected _urlRegex: RegExp = /^https:\/\/(www\.)?t\.me\/([a-zA-Z0-9_]{5,32})\/?$/;
+  protected _urlBase: string = 'https://t.me/';
+
+  constructor(input: string) {
+    super(input);
+    this.parseUsername();
   }
 }
-
-Object.freeze(Telegram);
